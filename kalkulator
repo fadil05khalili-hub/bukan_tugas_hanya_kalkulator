@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kalkulator Warung - Catat Modal & Penjualan Online</title>
+    
+    <!-- Meta Tags untuk Google Index (SEO) -->
+    <meta name="description" content="Aplikasi gratis untuk menghitung modal, penjualan, dan keuntungan harian warung. Mudah digunakan dan data tersimpan otomatis di browser Anda.">
+    <meta name="keywords" content="kalkulator warung, pembukuan warung online, hitung untung rugi, aplikasi kasir gratis">
+    <meta name="theme-color" content="#2563eb">
+    
+    <!-- Open Graph (Untuk tampilan saat link dibagikan di WA/FB) -->
+    <meta property="og:title" content="Kalkulator Warung Online">
+    <meta property="og:description" content="Catat pengeluaran dan pemasukan warung jadi lebih mudah dan rapi.">
+    <meta property="og:type" content="website">
+
+    <!-- Favicon (Emoji 🏪) -->
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🏪</text></svg>">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700&display=swap');
+        body { 
+            font-family: 'Plus Jakarta Sans', sans-serif; 
+            -webkit-tap-highlight-color: transparent;
+        }
+        .tab-active { border-bottom: 3px solid #2563eb; color: #2563eb; }
+        .card-animate { transition: all 0.2s ease-in-out; }
+        .card-animate:active { transform: scale(0.96); }
+        
+        /* Smooth scroll for list */
+        #main-scroll { scroll-behavior: smooth; }
+        
+        /* Hide scrollbar for cleaner look */
+        ::-webkit-scrollbar { width: 0px; background: transparent; }
+    </style>
+</head>
+<body class="bg-slate-50 min-h-screen">
+
+    <div class="max-w-md mx-auto bg-white min-h-screen shadow-2xl flex flex-col border-x border-gray-100">
+        <!-- Header Section -->
+        <header class="bg-gradient-to-br from-blue-600 to-blue-800 p-8 text-white rounded-b-[2.5rem] shadow-lg sticky top-0 z-10">
+            <div class="flex justify-between items-start">
+                <div>
+                    <h1 class="text-2xl font-bold tracking-tight">Warung Saya</h1>
+                    <p class="text-blue-100 text-xs opacity-80 uppercase tracking-widest mt-1 font-semibold">Buku Kas Digital</p>
+                </div>
+                <div class="bg-white/20 p-2 rounded-xl backdrop-blur-sm">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+                </div>
+            </div>
+            
+            <!-- Dashboard Card -->
+            <div class="mt-8 bg-white text-slate-900 rounded-3xl p-6 shadow-2xl border border-white/20">
+                <p class="text-slate-400 text-[10px] font-bold uppercase tracking-widest text-center">Estimasi Laba Bersih</p>
+                <h2 id="total-laba" class="text-3xl font-extrabold text-center my-2 text-blue-600 transition-all duration-500">Rp 0</h2>
+                
+                <div class="grid grid-cols-2 gap-4 mt-6 pt-6 border-t border-slate-100">
+                    <div class="text-center">
+                        <p class="text-slate-400 text-[10px] font-bold uppercase tracking-widest">Total Modal</p>
+                        <p id="total-modal" class="text-lg font-bold text-rose-500">Rp 0</p>
+                    </div>
+                    <div class="text-center border-l border-slate-100">
+                        <p class="text-slate-400 text-[10px] font-bold uppercase tracking-widest">Total Jualan</p>
+                        <p id="total-jual" class="text-lg font-bold text-emerald-500">Rp 0</p>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Navigation Tabs -->
+        <div class="flex px-8 mt-4 sticky top-[240px] bg-white z-10 border-b border-slate-50">
+            <button onclick="switchTab('modal')" id="tab-modal" class="flex-1 py-4 text-xs font-bold uppercase tracking-widest tab-active transition-all">Modal</button>
+            <button onclick="switchTab('jualan')" id="tab-jualan" class="flex-1 py-4 text-xs font-bold uppercase tracking-widest text-slate-400 transition-all">Jualan</button>
+        </div>
+
+        <!-- List Section -->
+        <main class="flex-1 p-6 overflow-y-auto" id="main-scroll">
+            <div id="content-modal" class="space-y-4"></div>
+            <div id="content-jualan" class="hidden space-y-4"></div>
+        </main>
+
+        <!-- Action Panel -->
+        <div class="p-6 bg-white border-t border-slate-100 rounded-t-[2.5rem] shadow-[0_-15px_30px_rgb(0,0,0,0.05)]">
+            <div class="flex gap-3 mb-4">
+                <input type="text" id="input-nama" placeholder="Nama item..." class="flex-1 p-4 rounded-2xl bg-slate-100 border-none focus:ring-2 focus:ring-blue-500 text-sm font-semibold transition-all outline-none">
+                <input type="number" id="input-harga" placeholder="Harga" class="w-1/3 p-4 rounded-2xl bg-slate-100 border-none focus:ring-2 focus:ring-blue-500 text-sm font-extrabold outline-none">
+            </div>
+            
+            <button onclick="addItem()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-4 rounded-2xl shadow-lg shadow-blue-200 transition-all active:scale-[0.96]">
+                Simpan Transaksi
+            </button>
+            
+            <div class="flex justify-between mt-6 px-2">
+                <button onclick="downloadCSV()" class="flex items-center gap-1.5 text-slate-500 text-[10px] font-bold uppercase tracking-wider hover:text-blue-600 transition-colors">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                    Download Laporan
+                </button>
+                <button onclick="resetData()" class="text-slate-300 text-[10px] font-bold uppercase tracking-wider hover:text-rose-500 transition-colors">Reset Data</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentTab = 'modal';
+        let data = { modal: [], jualan: [] };
+
+        function init() {
+            const savedData = localStorage.getItem('warung_app_v2');
+            if (savedData) data = JSON.parse(savedData);
+            render();
+        }
+
+        function switchTab(tab) {
+            currentTab = tab;
+            const isModal = tab === 'modal';
+            document.getElementById('tab-modal').className = `flex-1 py-4 text-xs font-bold uppercase tracking-widest ${isModal ? 'tab-active' : 'text-slate-400'}`;
+            document.getElementById('tab-jualan').className = `flex-1 py-4 text-xs font-bold uppercase tracking-widest ${!isModal ? 'tab-active' : 'text-slate-400'}`;
+            document.getElementById('content-modal').classList.toggle('hidden', !isModal);
+            document.getElementById('content-jualan').classList.toggle('hidden', isModal);
+            document.getElementById('input-nama').placeholder = isModal ? "Beli stok apa?" : "Barang apa yang terjual?";
+            render();
+        }
+
+        function addItem() {
+            const n = document.getElementById('input-nama');
+            const h = document.getElementById('input-harga');
+            const valN = n.value.trim();
+            const valH = parseInt(h.value);
+
+            if (!valN || isNaN(valH)) return;
+
+            data[currentTab].unshift({
+                id: Date.now(),
+                nama: valN,
+                harga: valH,
+                waktu: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }),
+                tanggal: new Date().toLocaleDateString('id-ID', { day: '2-digit', month: 'short' })
+            });
+
+            n.value = ''; h.value = '';
+            save();
+            
+            // Auto scroll to top of list
+            document.getElementById('main-scroll').scrollTop = 0;
+        }
+
+        function deleteItem(id, tab) {
+            data[tab] = data[tab].filter(i => i.id !== id);
+            save();
+        }
+
+        function save() {
+            localStorage.setItem('warung_app_v2', JSON.stringify(data));
+            render();
+        }
+
+        function fmt(n) { return "Rp " + n.toLocaleString('id-ID'); }
+
+        function render() {
+            ['modal', 'jualan'].forEach(tab => {
+                const container = document.getElementById('content-'+tab);
+                container.innerHTML = data[tab].length === 0 ? 
+                    '<div class="flex flex-col items-center justify-center py-16 opacity-20"><svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></svg><p class="text-sm mt-4 font-bold">Belum ada catatan</p></div>' 
+                    : '';
+                
+                data[tab].forEach(item => {
+                    const color = tab === 'modal' ? 'rose' : 'emerald';
+                    container.innerHTML += `
+                        <div class="bg-white p-5 rounded-[1.5rem] border border-slate-100 flex justify-between items-center card-animate shadow-sm hover:shadow-md transition-shadow">
+                            <div>
+                                <h4 class="font-bold text-slate-800 text-sm">${item.nama}</h4>
+                                <div class="flex items-center gap-2 mt-1.5">
+                                    <span class="text-[8px] bg-slate-100 text-slate-500 px-2 py-0.5 rounded-md font-bold uppercase tracking-tighter">${item.tanggal}</span>
+                                    <span class="text-[8px] text-slate-300 font-bold uppercase tracking-tighter">${item.waktu}</span>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-4">
+                                <span class="font-extrabold text-${color}-600 text-sm">${tab === 'modal' ? '-' : '+'}${fmt(item.harga)}</span>
+                                <button onclick="deleteItem(${item.id}, '${tab}')" class="text-slate-200 hover:text-rose-500 transition-colors">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                });
+            });
+
+            const tM = data.modal.reduce((a, b) => a + b.harga, 0);
+            const tJ = data.jualan.reduce((a, b) => a + b.harga, 0);
+            const l = tJ - tM;
+
+            document.getElementById('total-modal').innerText = fmt(tM);
+            document.getElementById('total-jual').innerText = fmt(tJ);
+            document.getElementById('total-laba').innerText = fmt(l);
+            document.getElementById('total-laba').className = `text-3xl font-extrabold text-center my-2 transition-colors ${l >= 0 ? 'text-blue-600' : 'text-rose-600'}`;
+        }
+
+        function downloadCSV() {
+            let csv = "Tipe,Item,Harga,Tanggal,Waktu\n";
+            data.modal.forEach(i => csv += `MODAL,"${i.nama}",${i.harga},${i.tanggal},${i.waktu}\n`);
+            data.jualan.forEach(i => csv += `JUALAN,"${i.nama}",${i.harga},${i.tanggal},${i.waktu}\n`);
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.setAttribute('href', url);
+            a.setAttribute('download', `laporan-warung-${new Date().toLocaleDateString('id-ID')}.csv`);
+            a.click();
+        }
+
+        function resetData() {
+            if(confirm("Hapus semua catatan? Data yang dihapus tidak bisa dikembalikan.")) {
+                data = { modal: [], jualan: [] };
+                save();
+            }
+        }
+
+        init();
+    </script>
+</body>
+</html>
